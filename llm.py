@@ -4,23 +4,68 @@ import openai
 from config import load_config
 
 
-config = load_config()
+class LLMConnectionError(Exception):
+    """Erro ao estabelecer conexão com a LLM."""
+    pass
 
-client = openai.OpenAI(
-    base_url=config["base_url"],
-    api_key=config["api_key"],
-    http_client=openai.DefaultHttpxClient(verify=False),
-    timeout=300,
-)
+
+class LLMTimeoutError(Exception):
+    """Tempo limite excedido na comunicação com a LLM."""
+    pass
+
+
+class LLMAuthenticationError(Exception):
+    """Erro de autenticação na API da LLM."""
+    pass
+
+
+class LLMServiceError(Exception):
+    """Erro retornado pelo serviço da LLM."""
+    pass
 
 
 def gerar_resposta(texto, system_prompt):
-    response = client.chat.completions.create(
-        model=config["model"],
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": texto},
-        ],
-    )
+    try:
+        config = load_config()
 
-    return response.choices[0].message.content
+        client = openai.OpenAI(
+            base_url=config["base_url"],
+            api_key=config["api_key"],
+            http_client=openai.DefaultHttpxClient(verify=False),
+            timeout=300,
+        )
+
+        response = client.chat.completions.create(
+            model=config["model"],
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": texto},
+            ],
+        )
+
+        return response.choices[0].message.content
+
+    except openai.APITimeoutError as exc:
+        raise LLMTimeoutError(
+            "O tempo limite da comunicação com a LLM foi excedido."
+        ) from exc
+
+    except openai.APIConnectionError as exc:
+        raise LLMConnectionError(
+            "Não foi possível estabelecer conexão com a LLM."
+        ) from exc
+
+    except openai.AuthenticationError as exc:
+        raise LLMAuthenticationError(
+            "Falha na autenticação com a LLM."
+        ) from exc
+
+    except openai.APIStatusError as exc:
+        raise LLMServiceError(
+            f"A LLM retornou um erro HTTP: {exc.status_code}."
+        ) from exc
+
+    except openai.OpenAIError as exc:
+        raise LLMServiceError(
+            "Ocorreu um erro durante a comunicação com a LLM."
+        ) from exc
