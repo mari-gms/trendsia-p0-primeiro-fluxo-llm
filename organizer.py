@@ -10,8 +10,11 @@ from llm import (
 )
 from config import ConfigError
 
+
 logging.basicConfig(level=logging.INFO)
+
 logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 logging.getLogger("openai").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
@@ -56,13 +59,20 @@ def organizar_atividade(texto):
         return "Por favor, insira o enunciado da atividade."
 
     try:
+        logger.info("Iniciando processamento da atividade.")
+
         resultado = gerar_resposta(texto, SYSTEM_PROMPT)
+
+        logger.info(
+            "Processamento concluído. Tipo: %s. Resposta textual: %s.",
+            type(resultado).__name__,
+            isinstance(resultado, str) and bool(resultado.strip())
+        )
 
         if not isinstance(resultado, str) or not resultado.strip():
             return "A IA não retornou uma resposta válida. Tente novamente."
 
         return resultado
-
 
     except ConfigError:
         logger.error("Erro nas configurações da aplicação.")
@@ -80,8 +90,8 @@ def organizar_atividade(texto):
         logger.error("Falha de autenticação com a LLM.")
         return "Não foi possível autenticar o acesso à IA."
 
-    except LLMServiceError:
-        logger.error("Erro retornado pelo serviço da LLM.")
+    except LLMServiceError as exc:
+        logger.error("Erro retornado pelo serviço da LLM: %s", exc)
         return "O serviço de IA apresentou um erro. Tente novamente mais tarde."
 
     except Exception as exc:

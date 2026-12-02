@@ -32,7 +32,7 @@ def gerar_resposta(texto, system_prompt):
             base_url=config["base_url"],
             api_key=config["api_key"],
             http_client=openai.DefaultHttpxClient(verify=False),
-            timeout=300,
+            timeout=config["timeout"],
         )
 
         response = client.chat.completions.create(
@@ -41,9 +41,30 @@ def gerar_resposta(texto, system_prompt):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": texto},
             ],
+            max_tokens=config["max_tokens"],
+            temperature=config["temperature"],
         )
 
-        return response.choices[0].message.content
+        if not response.choices:
+            raise LLMServiceError(
+                "A LLM retornou uma resposta sem opções."
+            )
+
+        choice = response.choices[0]
+        message = choice.message
+        content = message.content
+
+        if not content or not content.strip():
+            extra = getattr(message, "model_extra", None) or {}
+
+            raise LLMServiceError(
+                "Resposta sem conteúdo textual. "
+                f"finish_reason={choice.finish_reason}; "
+                f"reasoning_content_present="
+                f"{bool(extra.get('reasoning_content'))}"
+            )
+
+        return content
 
     except openai.APITimeoutError as exc:
         raise LLMTimeoutError(
