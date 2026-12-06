@@ -28,6 +28,65 @@ A aplicação recebe o enunciado de uma atividade e utiliza uma LLM para organiz
 
 A aplicação busca diferenciar informações explicitamente presentes no enunciado de sugestões geradas pela IA. Quando não existe prazo informado, deve indicar que ele não foi especificado.
 
+### Por que utilizar uma LLM?
+
+Os enunciados acadêmicos são escritos em linguagem natural e podem apresentar informações em diferentes estruturas e formatos. A utilização de uma LLM permite interpretar o contexto do texto e identificar objetivos, requisitos e orientações mesmo quando esses elementos não aparecem em uma estrutura padronizada.
+
+Uma solução baseada exclusivamente em regras fixas teria maior dificuldade para lidar com a variedade de formas de escrita dos enunciados.
+
+## Exemplo de utilização
+
+**Entrada:**
+
+```text
+Desenvolva um programa em C que leia dois números inteiros e apresente a soma entre eles. O programa deverá solicitar os valores ao usuário e exibir o resultado na tela.
+```
+
+**Saída ilustrativa:**
+
+```text
+OBJETIVO
+Desenvolver um programa em C que leia dois números inteiros e apresente a soma entre eles.
+
+REQUISITOS
+- Utilizar a linguagem C.
+- Ler dois números inteiros informados pelo usuário.
+- Calcular a soma dos valores.
+- Exibir o resultado na tela.
+
+PRAZO
+Não especificado.
+
+ORIENTAÇÕES
+- Utilizar a entrada de dados para receber os números.
+- Realizar a operação de adição.
+- Apresentar o resultado ao usuário.
+
+CHECKLIST
+- Criar o arquivo do programa.
+- Declarar as variáveis necessárias.
+- Implementar a leitura dos números.
+- Calcular a soma.
+- Exibir o resultado.
+- Compilar e testar o programa.
+```
+
+*O exemplo apresenta uma saída ilustrativa da organização esperada, não uma transcrição literal de uma execução específica.*
+
+## Limites do projeto
+
+O projeto possui escopo educacional e concentra-se na interpretação e organização de enunciados acadêmicos.
+
+A aplicação:
+
+- Não realiza as atividades acadêmicas pelo estudante.
+- Não verifica automaticamente a correção das informações geradas pela LLM.
+- Não cria eventos em calendários ou envia notificações.
+- Não possui sistema de cadastro, autenticação de usuários ou banco de dados.
+- Depende da disponibilidade e do acesso ao serviço de LLM utilizado.
+
+As informações organizadas devem ser revisadas pelo estudante antes de serem utilizadas.
+
 ## Tecnologias utilizadas
 
 - Python 3.12
@@ -35,6 +94,7 @@ A aplicação busca diferenciar informações explicitamente presentes no enunci
 - OpenAI Python SDK 3.60.0
 - python-dotenv 1.2.4
 - LLM institucional da capacitação Trends IA
+- Docker
 
 ## Organização dos arquivos
 
@@ -91,13 +151,15 @@ Configure as seguintes variáveis:
 | `LLM_TEMPERATURE` | Parâmetro de controle da geração de respostas. | `0.2` |
 | `LLM_TIMEOUT` | Tempo limite da comunicação com a API, em segundos. | `300` |
 
-LLM_BASE_URL, LLM_MODEL e LLM_API_KEY são obrigatórias. As variáveis LLM_MAX_TOKENS, LLM_TEMPERATURE e LLM_TIMEOUT são opcionais e possuem valores padrão caso não sejam informadas.
+As variáveis `LLM_BASE_URL`, `LLM_MODEL` e `LLM_API_KEY` são obrigatórias. As variáveis `LLM_MAX_TOKENS`, `LLM_TEMPERATURE` e `LLM_TIMEOUT` são opcionais e possuem valores padrão caso não sejam informadas.
 
-As configurações de geração possuem valores padrão e podem ser ajustadas por meio das variáveis de ambiente, sem necessidade de modificar o código-fonte.
+As configurações de geração podem ser ajustadas por meio das variáveis de ambiente, sem necessidade de modificar o código-fonte.
+
+O valor `anything` é apenas um exemplo de configuração utilizado no ambiente da capacitação, não uma credencial real. Caso o serviço exija uma chave específica, utilize a credencial fornecida pelo respectivo provedor.
 
 As credenciais e configurações locais não devem ser publicadas no repositório.
 
-**Observação:** o acesso à LLM institucional da capacitação depende do ambiente Devel disponibilizado pelo programa. A aplicação pode ser iniciada localmente, mas a comunicação com o servidor institucional depende da disponibilidade e do acesso à rede do ambiente autorizado.
+**Observação sobre o ambiente:** o acesso à LLM institucional da capacitação depende do ambiente Devel disponibilizado pelo programa. A aplicação pode ser iniciada localmente, mas a comunicação com o servidor institucional depende da disponibilidade e do acesso à rede do ambiente autorizado.
 
 ### 5. Executar a aplicação
 
@@ -136,6 +198,14 @@ Os testes contemplam:
 
 **Resultado dos testes:** 12 testes automatizados executados com sucesso.
 
+### Testes simulados e validação real
+
+**Testes simulados:** os 12 testes automatizados utilizam `unittest` e `unittest.mock` para verificar a lógica da aplicação e simular respostas e falhas na comunicação com a LLM. Esses testes não realizam chamadas reais ao modelo.
+
+**Validação real:** a integração com a LLM institucional foi testada no ambiente Devel, por meio da interface da aplicação. Foi enviado um enunciado acadêmico e recebida uma resposta organizada nas seções previstas pelo projeto.
+
+Também foi realizada uma validação em ambiente virtual limpo, com instalação das dependências, execução dos testes automatizados e inicialização da interface.
+
 ## Tratamento de erros e logs
 
 A aplicação possui tratamento de erros para diferentes situações que podem ocorrer durante a execução, incluindo problemas de configuração, conexão, autenticação, timeout e falhas no serviço da LLM.
@@ -158,6 +228,8 @@ A validação no ambiente incluiu:
 
 Durante os testes, foram observadas falhas de timeout no histórico de execução do ambiente Devel. A investigação por meio de logs permitiu identificar que a aplicação conseguia receber respostas textuais válidas da LLM, mesmo quando o histórico apresentava falha de conexão. O acesso direto à interface pública permitiu concluir uma execução com sucesso.
 
+Na configuração utilizada para o serviço institucional, a validação do certificado HTTPS foi desabilitada devido ao certificado apresentado pelo ambiente. Essa configuração é específica para a infraestrutura da capacitação e não é recomendada para aplicações em produção.
+
 ## Melhorias implementadas no P0 avançado
 
 - Configurações da LLM externalizadas em variáveis de ambiente.
@@ -167,8 +239,12 @@ Durante os testes, foram observadas falhas de timeout no histórico de execuçã
 - Implementação de logs para acompanhamento do processamento.
 - Testes automatizados com simulação de respostas e falhas.
 - Documentação das dependências e instruções de execução.
-- Validação da aplicação no ambiente Devel.
+- Validação da aplicação em ambiente limpo e no ambiente Devel.
 
-## Licença
+## Vídeo de demonstração
+
+[Assistir à demonstração do projeto no YouTube](INSERIR_LINK_DO_VIDEO)
+
+## Finalidade do projeto
 
 Projeto desenvolvido para fins educacionais durante o Programa de Capacitação em Desenvolvimento de Agentes de IA da Trends IA.
