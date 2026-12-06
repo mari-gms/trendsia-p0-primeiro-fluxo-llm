@@ -73,7 +73,7 @@ Também foram disponibilizados parâmetros configuráveis:
 - `LLM_BASE_URL`: endereço da API.
 - `LLM_MODEL`: modelo utilizado.
 - `LLM_API_KEY`: chave de acesso.
-- `LLM_MAX_TOKENS`: limite de tokens da resposta.
+- `LLM_MAX_TOKENS`: limite de tokens da resposta, com valor padrão de 4096.
 - `LLM_TEMPERATURE`: parâmetro de geração.
 - `LLM_TIMEOUT`: tempo limite da comunicação.
 
@@ -136,6 +136,8 @@ Além dos testes automatizados, foi realizada uma execução funcional utilizand
 
 Durante os testes no Devel, foram observadas situações em que o histórico de execução apresentava falha de conexão antes da conclusão do processamento. A análise dos logs mostrou que algumas requisições continuavam sendo processadas, e a aplicação também foi validada com sucesso pelo acesso direto à interface pública do ambiente.
 
+Posteriormente, foram identificadas respostas incompletas da LLM, que passaram a ser investigadas por meio dos logs do contêiner. A análise desse problema e a solução aplicada estão descritas na seção 5.
+
 ## 4. Validação em ambiente limpo
 
 Para verificar se o projeto poderia ser executado por outra pessoa seguindo as instruções do README, foi criado um novo ambiente virtual, separado do ambiente de desenvolvimento original.
@@ -175,6 +177,20 @@ Para contornar essa limitação, foi necessário:
 Também foi necessário adaptar a comunicação HTTPS para aceitar o certificado utilizado pelo serviço institucional. No código, foi utilizado `verify=False` no cliente HTTP, desativando a verificação do certificado TLS. Essa configuração foi necessária para a infraestrutura disponibilizada pelo programa, mas representa uma limitação de segurança e não deve ser considerada uma prática adequada para aplicações em produção.
 
 Outro ajuste foi aumentar o tempo limite das requisições, considerando o tempo de resposta do modelo.
+
+### 5.1. Ajuste do limite de tokens da LLM
+
+Durante os testes no ambiente Devel, foram identificadas respostas incompletas do modelo. Os logs registraram a mensagem `Resposta sem conteúdo textual`, acompanhada de `finish_reason=length`, indicando que a geração havia atingido o limite de tokens configurado.
+
+Inicialmente, a variável de ambiente `LLM_MAX_TOKENS` estava definida com o valor 1024. Esse limite se mostrou insuficiente para algumas respostas do Organizador de Atividades Acadêmicas, que precisa apresentar as informações organizadas em cinco partes: objetivo, requisitos, prazo, orientações e checklist.
+
+Após analisar os registros, o limite foi aumentado para 4096 no ambiente Devel. Depois dessa alteração, a aplicação conseguiu gerar a resposta corretamente durante o teste funcional.
+
+Para manter a configuração consistente, o valor padrão também foi atualizado no `config.py` e no arquivo `.env.example`.
+
+A alteração foi validada por meio de uma nova execução dos testes automatizados. Os 18 testes passaram sem falhas ou erros.
+
+Esse ajuste demonstrou a importância de observar os registros de execução e considerar os limites de geração do modelo durante a integração com serviços de IA.
 
 Como limitação, a aplicação depende da disponibilidade da LLM institucional e do ambiente necessário para acessá-la. Por esse motivo, os testes automatizados foram preparados para funcionar sem chamadas reais ao modelo, permitindo verificar a lógica da aplicação mesmo quando o serviço não está disponível.
 

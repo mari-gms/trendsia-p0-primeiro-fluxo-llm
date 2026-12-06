@@ -148,7 +148,7 @@ Configure as seguintes variáveis:
 | `LLM_BASE_URL` | Endereço da API da LLM. | `https://llm-internal.softex:9001/v1` |
 | `LLM_MODEL` | Identificação do modelo utilizado. | `qwen3.5:9b-q4_K_M` |
 | `LLM_API_KEY` | Chave de acesso à API. | `anything` |
-| `LLM_MAX_TOKENS` | Limite máximo de tokens da resposta. | `1024` |
+| `LLM_MAX_TOKENS` | Limite máximo de tokens da resposta. | `4096` |
 | `LLM_TEMPERATURE` | Parâmetro de controle da geração de respostas. | `0.2` |
 | `LLM_TIMEOUT` | Tempo limite da comunicação com a API, em segundos. | `300` |
 
@@ -245,6 +245,10 @@ A validação no ambiente incluiu:
 
 Durante os testes, foram observadas falhas de timeout no histórico de execução do ambiente Devel. A investigação por meio de logs permitiu identificar que a aplicação conseguia receber respostas textuais válidas da LLM, mesmo quando o histórico apresentava falha de conexão. O acesso direto à interface pública permitiu concluir uma execução com sucesso.
 
+Em outro teste, foram identificadas respostas incompletas da LLM, registradas nos logs com `finish_reason=length`. A investigação indicou que o limite de 1024 tokens era insuficiente para algumas respostas da aplicação. O valor de `LLM_MAX_TOKENS` foi aumentado para 4096 no ambiente Devel e, após a alteração, a aplicação conseguiu gerar a resposta corretamente.
+
+O valor padrão também foi atualizado no `config.py` e no `.env.example`, mantendo a configuração consistente entre o código e o ambiente de execução.
+
 Na configuração utilizada para o serviço institucional, a validação do certificado HTTPS foi desabilitada devido ao certificado apresentado pelo ambiente. Essa configuração é específica para a infraestrutura da capacitação e não é recomendada para aplicações em produção.
 
 ## Melhorias implementadas no P0 avançado
@@ -255,6 +259,7 @@ Na configuração utilizada para o serviço institucional, a validação do cert
 - Tratamento de diferentes categorias de erros.
 - Implementação de logs para acompanhamento do processamento.
 - Ampliação dos testes automatizados para 18 cenários, incluindo validações específicas das configurações.
+- Ajuste do limite de tokens para melhorar a geração de respostas no ambiente Devel.
 - Documentação das dependências e instruções de execução.
 - Validação da aplicação em ambiente limpo e no ambiente Devel.
 

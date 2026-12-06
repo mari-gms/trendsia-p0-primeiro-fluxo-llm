@@ -33,7 +33,7 @@ def load_config():
         )
 
     try:
-        max_tokens = int(os.getenv("LLM_MAX_TOKENS", "1024"))
+        max_tokens = int(os.getenv("LLM_MAX_TOKENS", "4096"))
         temperature = float(os.getenv("LLM_TEMPERATURE", "0.2"))
         timeout = int(os.getenv("LLM_TIMEOUT", "300"))
     except ValueError as exc:
