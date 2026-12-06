@@ -9,20 +9,34 @@
 
 ## 1. Evolução do projeto
 
-O projeto foi desenvolvido com o objetivo de facilitar a interpretação e a organização de enunciados de atividades acadêmicas.
+O projeto foi desenvolvido com o objetivo de facilitar a interpretação e a organização de enunciados de atividades acadêmicas, utilizando uma aplicação Python integrada a um Modelo de Linguagem de Grande Escala (LLM).
 
-Inicialmente, foi construída uma aplicação simples utilizando Python e Gradio, permitindo que o estudante inserisse o enunciado de uma atividade e recebesse uma resposta organizada por meio de uma LLM.
+O desenvolvimento foi realizado de forma incremental, passando por três etapas:
 
-Durante a evolução, o código foi dividido em módulos com responsabilidades distintas:
+### 1.1. Etapa básica
+
+Inicialmente, foi construída uma aplicação simples utilizando Python e Gradio. A interface permite que o estudante insira o enunciado de uma atividade e receba uma resposta organizada pela LLM.
+
+Nessa etapa, foi implementado o fluxo principal de entrada de texto, comunicação com o modelo e apresentação da resposta.
+
+### 1.2. Etapa intermediária
+
+Na etapa intermediária, o código foi reorganizado em módulos com responsabilidades distintas:
 
 - `app.py`: interface gráfica da aplicação.
 - `organizer.py`: validação da entrada, organização da atividade e tratamento de erros.
 - `llm.py`: comunicação com a LLM institucional.
 - `config.py`: leitura e validação das configurações necessárias.
 
-Também foram adicionados mecanismos de tratamento de erros, registros de execução (logs), testes automatizados e documentação.
+Também foram adicionados mecanismos de tratamento de exceções, registros de execução (logs) e testes automatizados, tornando a aplicação mais organizada e preparada para lidar com falhas.
+
+### 1.3. Etapa avançada
 
 Na etapa avançada, foram implementadas melhorias para permitir a configuração dos parâmetros de comunicação e geração da LLM sem necessidade de modificar o código principal.
+
+Foram adicionadas validações para os parâmetros numéricos, ampliação dos testes automatizados, documentação das configurações e orientações para execução do projeto.
+
+O resultado foi uma aplicação modular, configurável e com mecanismos de validação e tratamento de erros.
 
 ## 2. Decisões técnicas
 
@@ -30,17 +44,23 @@ Na etapa avançada, foram implementadas melhorias para permitir a configuração
 
 Python foi escolhido pela simplicidade e pela disponibilidade de bibliotecas para integração com modelos de linguagem. O Gradio foi utilizado para construir uma interface web simples, sem a necessidade de desenvolver um front-end separado.
 
-Uma alternativa seria criar uma interface utilizando HTML, CSS e JavaScript, mas isso aumentaria o escopo inicial do projeto.
+Uma alternativa seria criar uma interface utilizando HTML, CSS e JavaScript, mas isso aumentaria o escopo inicial do projeto. Para os objetivos do P0, o Gradio permitiu concentrar os esforços na integração com a LLM.
 
-### 2.2. Integração com a LLM institucional
+### 2.2. Integração com a LLM institucional por meio do SDK da OpenAI
 
 Foi utilizado o endpoint institucional disponibilizado pelo programa Trends IA, por meio de uma API compatível com a OpenAI.
 
 A integração foi realizada utilizando o SDK da OpenAI, evitando a necessidade de implementar manualmente as requisições HTTP.
 
+Uma alternativa seria realizar as chamadas diretamente com uma biblioteca HTTP, mas o SDK escolhido já disponibiliza recursos para estruturar as mensagens e enviar os parâmetros de geração ao modelo.
+
 ### 2.3. Separação de responsabilidades
 
-O código foi dividido em módulos para facilitar a manutenção, os testes e a compreensão da aplicação. Essa organização evita concentrar a interface, a comunicação com a IA e as regras de negócio em um único arquivo.
+O código foi dividido em módulos para facilitar a manutenção, os testes e a compreensão da aplicação.
+
+Uma alternativa seria manter toda a implementação em um único arquivo. Entretanto, essa abordagem dificultaria a manutenção e concentraria a interface, a comunicação com a IA e as regras de negócio no mesmo lugar.
+
+A separação adotada permite modificar ou testar cada parte de maneira mais independente.
 
 ### 2.4. Configurações externas
 
@@ -57,42 +77,50 @@ Também foram disponibilizados parâmetros configuráveis:
 - `LLM_TEMPERATURE`: parâmetro de geração.
 - `LLM_TIMEOUT`: tempo limite da comunicação.
 
-As configurações são lidas pelo módulo `config.py`, que também verifica a presença dos valores obrigatórios e a validade dos parâmetros numéricos.
+As configurações são lidas pelo módulo `config.py`, que verifica a presença dos valores obrigatórios e a validade dos parâmetros numéricos.
 
-### 2.5. Logs e tratamento de erros
+Uma alternativa seria manter esses valores diretamente no código, mas isso reduziria a flexibilidade da aplicação e dificultaria sua adaptação a diferentes ambientes.
 
-Foram adicionados registros de execução para acompanhar o processamento da aplicação e facilitar a identificação de problemas.
+### 2.5. Tratamento de erros, logs e testes automatizados
 
-Os logs registram eventos como início e conclusão do processamento, falhas de conexão, erros de autenticação e tempo limite excedido.
+Foram adicionados mecanismos de tratamento de exceções e registros de execução para acompanhar o processamento da aplicação e facilitar a identificação de problemas.
 
-Foi adotado o cuidado de não registrar chaves de API, credenciais ou conteúdo desnecessário dos enunciados e das respostas.
+Os logs registram eventos como início e conclusão do processamento, falhas de conexão, erros de autenticação e tempo limite excedido. Também foi adotado o cuidado de não registrar chaves de API ou credenciais.
 
-### 2.6. Testes sem dependência da LLM
+Para verificar o comportamento da aplicação, foi utilizada a biblioteca `unittest`, junto com `unittest.mock`. Essa abordagem permite simular falhas e respostas sem depender de chamadas reais à LLM.
 
-Foi utilizada a biblioteca `unittest`, junto com `unittest.mock`, para testar o comportamento da aplicação sem depender de chamadas reais ao modelo.
-
-Essa abordagem permite simular situações como falha de conexão, tempo limite excedido, erro de autenticação, configurações inválidas e respostas vazias.
-
-Também foi implementado um teste para verificar se os parâmetros configurados são corretamente enviados à API.
+Uma alternativa seria realizar todas as verificações diretamente com o serviço institucional, mas isso tornaria os testes dependentes da disponibilidade da infraestrutura e dificultaria a reprodução de cenários de erro.
 
 ## 3. Testes realizados
 
-Foram implementados 12 testes automatizados para verificar o comportamento da aplicação e a comunicação com a LLM.
+Na versão atual do projeto, foram implementados **18 testes automatizados**, distribuídos entre três arquivos:
 
-| Cenário | Resultado esperado | Resultado obtido |
-|---|---|---|
-| Entrada vazia | Solicitar o enunciado | Conforme esperado |
-| Entrada contendo apenas espaços | Solicitar o enunciado | Conforme esperado |
-| Configuração inválida | Exibir mensagem de configuração | Conforme esperado |
-| Falha de conexão | Exibir mensagem de conexão | Conforme esperado |
-| Tempo limite excedido | Exibir mensagem de timeout | Conforme esperado |
-| Falha de autenticação | Exibir mensagem de autenticação | Conforme esperado |
-| Erro no serviço de IA | Exibir mensagem de erro do serviço | Conforme esperado |
-| Resposta nula | Informar que a resposta é inválida | Conforme esperado |
-| Resposta vazia | Informar que a resposta é inválida | Conforme esperado |
-| Resposta contendo apenas espaços | Informar que a resposta é inválida | Conforme esperado |
-| Resposta válida | Retornar o conteúdo recebido | Conforme esperado |
-| Envio dos parâmetros configurados | Utilizar os parâmetros definidos na configuração | Conforme esperado |
+- `test_organizer.py`: 11 testes relacionados à validação da entrada, processamento e tratamento de erros.
+- `test_llm.py`: 1 teste para verificar o envio dos parâmetros configurados à API.
+- `test_config.py`: 6 testes relacionados à validação das configurações.
+
+Os cenários e resultados estão apresentados a seguir.
+
+| Teste | Entrada/situação | Resultado esperado | Resultado obtido |
+|---|---|---|---|
+| Entrada vazia | Texto vazio | Solicitar o enunciado | Conforme esperado |
+| Entrada contendo apenas espaços | Texto com espaços em branco | Solicitar o enunciado | Conforme esperado |
+| Configuração inválida | Erro simulado nas configurações | Exibir mensagem de configuração | Conforme esperado |
+| Falha de conexão | Erro de conexão simulado | Exibir mensagem de conexão | Conforme esperado |
+| Tempo limite excedido | Timeout simulado | Exibir mensagem de timeout | Conforme esperado |
+| Falha de autenticação | Erro de autenticação simulado | Exibir mensagem de autenticação | Conforme esperado |
+| Erro no serviço de IA | Erro do serviço simulado | Exibir mensagem de erro do serviço | Conforme esperado |
+| Resposta nula | Retorno `None` | Informar que a resposta é inválida | Conforme esperado |
+| Resposta vazia | Texto vazio retornado | Informar que a resposta é inválida | Conforme esperado |
+| Resposta contendo apenas espaços | Texto com espaços em branco | Informar que a resposta é inválida | Conforme esperado |
+| Resposta válida | Conteúdo textual retornado | Retornar o conteúdo recebido | Conforme esperado |
+| Envio dos parâmetros configurados | Configurações simuladas e chamada à API mockada | Utilizar os parâmetros definidos na configuração | Conforme esperado |
+| API key ausente | Variável obrigatória não configurada | Gerar erro de configuração | Conforme esperado |
+| URL base ausente | Variável obrigatória não configurada | Gerar erro de configuração | Conforme esperado |
+| Modelo ausente | Variável obrigatória não configurada | Gerar erro de configuração | Conforme esperado |
+| Limite de tokens igual a zero | `LLM_MAX_TOKENS=0` | Rejeitar o valor inválido | Conforme esperado |
+| Temperatura inválida | Valor fora do intervalo permitido ou inválido | Rejeitar a configuração | Conforme esperado |
+| Timeout igual a zero | `LLM_TIMEOUT=0` | Rejeitar o valor inválido | Conforme esperado |
 
 **Comando utilizado:**
 
@@ -100,21 +128,23 @@ Foram implementados 12 testes automatizados para verificar o comportamento da ap
 python -m unittest -v
 ```
 
-**Resultado:** 12 testes executados com sucesso.
+**Resultado da execução mais recente:** 18 testes executados com sucesso, sem falhas ou erros.
+
+Os testes utilizam recursos de simulação (*mocks*) para verificar o comportamento da aplicação sem depender de chamadas reais ao modelo. Assim, os cenários de erro podem ser reproduzidos de maneira controlada.
 
 Além dos testes automatizados, foi realizada uma execução funcional utilizando a LLM institucional no ambiente Devel. A aplicação recebeu um enunciado acadêmico e retornou as informações organizadas, demonstrando o funcionamento da integração entre a interface, a lógica Python e o modelo de linguagem.
 
-Durante os testes no Devel, foram observadas situações em que o histórico de execução apresentava falha de conexão antes da conclusão do processamento. A análise dos logs mostrou que algumas requisições continuavam sendo processadas, e a aplicação foi posteriormente validada com sucesso pelo acesso direto à interface pública do ambiente.
+Durante os testes no Devel, foram observadas situações em que o histórico de execução apresentava falha de conexão antes da conclusão do processamento. A análise dos logs mostrou que algumas requisições continuavam sendo processadas, e a aplicação também foi validada com sucesso pelo acesso direto à interface pública do ambiente.
 
 ## 4. Validação em ambiente limpo
 
 Para verificar se o projeto poderia ser executado por outra pessoa seguindo as instruções do README, foi criado um novo ambiente virtual, separado do ambiente de desenvolvimento original.
 
-A validação foi realizada com:
+Essa validação inicial foi realizada com:
 
 - Python 3.12.10.
 - Instalação das dependências por meio de `requirements.txt`.
-- Execução dos 12 testes automatizados.
+- Execução dos 12 testes automatizados existentes naquele momento.
 - Inicialização da aplicação com `python app.py`.
 - Acesso à interface pelo endereço local `http://127.0.0.1:8080/`.
 
@@ -124,7 +154,9 @@ A interface também foi carregada corretamente no navegador. Foi testado o envio
 
 Durante essa verificação, foi observado que o endereço `0.0.0.0`, utilizado pelo servidor para escutar conexões, não deve ser usado diretamente no navegador. O acesso local foi realizado corretamente por meio de `127.0.0.1`.
 
-A validação confirmou que as dependências, os testes automatizados e a interface funcionam em um ambiente virtual independente.
+Posteriormente, foram adicionados seis testes específicos para a validação das configurações, totalizando 18 testes na versão atual. A suíte completa de 18 testes foi executada com sucesso no ambiente de desenvolvimento.
+
+Dessa forma, a validação em ambiente limpo comprovou a instalação das dependências, a execução dos testes existentes naquele momento e o funcionamento da interface. A execução posterior da suíte completa confirmou também os novos testes de configuração.
 
 ## 5. Dificuldades e limitações encontradas
 
@@ -132,27 +164,38 @@ Uma das principais dificuldades foi realizar a comunicação com a LLM instituci
 
 Inicialmente, a aplicação era executada localmente, mas as requisições ao endpoint institucional não funcionavam. Durante a investigação, foi identificado que o serviço aceitava chamadas apenas a partir do ambiente Devel disponibilizado pelo programa.
 
-Para solucionar essa limitação, foi necessário:
+Para contornar essa limitação, foi necessário:
 
 1. Criar um `Dockerfile` para empacotar a aplicação.
-2. Construir uma imagem Docker compatível com a arquitetura exigida pelo ambiente.
+2. Construir uma imagem Docker compatível com o ambiente.
 3. Exportar a imagem para um arquivo `.tar`.
 4. Enviar a imagem ao ambiente Devel.
 5. Configurar a porta e as variáveis de ambiente do contêiner.
 
-Também foi necessário configurar a comunicação HTTPS para aceitar o certificado utilizado pelo serviço institucional e definir um tempo limite maior para as requisições, considerando o tempo de resposta do modelo.
+Também foi necessário adaptar a comunicação HTTPS para aceitar o certificado utilizado pelo serviço institucional. No código, foi utilizado `verify=False` no cliente HTTP, desativando a verificação do certificado TLS. Essa configuração foi necessária para a infraestrutura disponibilizada pelo programa, mas representa uma limitação de segurança e não deve ser considerada uma prática adequada para aplicações em produção.
 
-Como limitação, a aplicação depende da disponibilidade da LLM institucional e do ambiente necessário para acessá-la. Por esse motivo, os testes automatizados foram preparados para funcionar sem chamadas reais ao modelo.
+Outro ajuste foi aumentar o tempo limite das requisições, considerando o tempo de resposta do modelo.
+
+Como limitação, a aplicação depende da disponibilidade da LLM institucional e do ambiente necessário para acessá-la. Por esse motivo, os testes automatizados foram preparados para funcionar sem chamadas reais ao modelo, permitindo verificar a lógica da aplicação mesmo quando o serviço não está disponível.
 
 ## 6. Utilização de inteligência artificial durante o desenvolvimento
 
-A inteligência artificial foi utilizada como ferramenta de apoio durante o desenvolvimento do projeto.
+O ChatGPT foi utilizado como ferramenta de apoio durante o desenvolvimento do projeto.
 
-O ChatGPT auxiliou na compreensão de conceitos, na estruturação do código, na identificação de possíveis erros, na implementação do tratamento de exceções e na elaboração dos testes automatizados e da documentação.
+A ferramenta auxiliou em atividades como:
 
-As sugestões recebidas foram analisadas e verificadas por meio da leitura do código, da execução de comandos e de testes no ambiente local e no Devel.
+- Compreensão de conceitos relacionados à integração com LLMs e APIs.
+- Organização da estrutura do projeto e separação de responsabilidades.
+- Análise de possíveis erros e interpretação de mensagens do terminal e dos logs.
+- Implementação e revisão de mecanismos de tratamento de exceções.
+- Elaboração e ampliação dos testes automatizados.
+- Revisão da documentação e das instruções de execução.
 
-A implementação e a validação do projeto foram realizadas de forma iterativa, com análise dos resultados obtidos a cada etapa.
+As sugestões recebidas foram analisadas antes de serem incorporadas ao projeto. Quando necessário, foram adaptadas à estrutura existente e às condições do ambiente institucional.
+
+A verificação foi realizada por meio da leitura do código, da execução de comandos no terminal, dos testes automatizados e das validações no ambiente Devel.
+
+Dessa forma, a inteligência artificial foi utilizada como apoio ao processo de desenvolvimento, enquanto as decisões de implementação e a verificação dos resultados foram realizadas de forma iterativa.
 
 ## 7. Reflexão sobre o desenvolvimento
 
@@ -162,6 +205,8 @@ Também foi possível praticar conceitos de organização de código, separaçã
 
 Uma das principais aprendizagens foi perceber que integrar uma LLM não significa apenas enviar um texto e receber uma resposta. É necessário considerar falhas de comunicação, configurações, disponibilidade do serviço e validação do conteúdo retornado.
 
-A etapa avançada também reforçou a importância de tornar uma aplicação configurável, documentar seu funcionamento e verificar se ela pode ser executada em um ambiente limpo, sem depender da configuração original de desenvolvimento.
+A competência que mais desenvolvi durante o projeto foi a capacidade de integrar diferentes partes de uma aplicação e investigar problemas de execução, utilizando logs, testes e ferramentas de desenvolvimento para compreender o comportamento do sistema.
 
-O projeto contribuiu para ampliar meus conhecimentos sobre desenvolvimento de software e integração de inteligência artificial em aplicações práticas.
+Como aspecto a melhorar, pretendo aprofundar meus conhecimentos em Python e em testes automatizados, além de estudar práticas de segurança e implantação de aplicações que utilizam serviços externos.
+
+O projeto contribuiu para ampliar meus conhecimentos sobre desenvolvimento de software e integração de inteligência artificial em aplicações práticas, além de reforçar a importância de desenvolver soluções organizadas, testáveis e documentadas.
