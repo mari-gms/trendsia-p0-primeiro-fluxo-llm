@@ -103,7 +103,8 @@ As informações organizadas devem ser revisadas pelo estudante antes de serem u
 - `llm.py`: comunicação com a LLM.
 - `config.py`: carregamento e validação das configurações.
 - `test_organizer.py`: testes automatizados da lógica da aplicação.
-- `test_llm.py`: testes automatizados da integração com a camada de comunicação, utilizando mocks.
+- `test_llm.py`: teste automatizado da comunicação com a camada da LLM, utilizando mocks.
+- `test_config.py`: testes automatizados de validação das configurações.
 - `requirements.txt`: dependências do projeto.
 - `.env.example`: modelo das variáveis de ambiente.
 - `.gitignore`: arquivos e diretórios ignorados pelo Git.
@@ -175,7 +176,7 @@ http://127.0.0.1:8080
 
 ## Testes automatizados
 
-O projeto possui testes automatizados desenvolvidos com `unittest` e `unittest.mock`.
+O projeto possui 18 testes automatizados desenvolvidos com `unittest` e `unittest.mock`.
 
 Os testes verificam o comportamento da aplicação sem exigir chamadas reais à LLM.
 
@@ -185,26 +186,42 @@ Para executar todos os testes:
 python -m unittest -v
 ```
 
-Os testes contemplam:
+Os testes estão distribuídos em três arquivos:
+
+**`test_organizer.py` (11 testes):**
 
 - Validação de entradas vazias ou contendo apenas espaços.
 - Tratamento de erros de configuração.
 - Tratamento de falhas de conexão e timeout.
 - Tratamento de falhas de autenticação.
 - Tratamento de erros retornados pelo serviço da LLM.
-- Validação de respostas vazias ou inválidas.
+- Validação de respostas nulas, vazias ou contendo apenas espaços.
 - Verificação do processamento de respostas válidas.
-- Verificação do envio dos parâmetros de configuração à API.
 
-**Resultado dos testes:** 12 testes automatizados executados com sucesso.
+**`test_llm.py` (1 teste):**
+
+- Verificação da criação do cliente e do envio dos parâmetros de configuração à API, incluindo modelo, mensagens, limite de tokens, temperatura e timeout.
+
+**`test_config.py` (6 testes):**
+
+- Identificação da ausência de `LLM_BASE_URL`.
+- Identificação da ausência de `LLM_MODEL`.
+- Identificação da ausência de `LLM_API_KEY`.
+- Rejeição de valor não numérico para `LLM_TEMPERATURE`.
+- Rejeição de `LLM_TIMEOUT` igual a zero.
+- Rejeição de `LLM_MAX_TOKENS` igual a zero.
+
+**Resultado da execução:** 18 testes executados com sucesso.
 
 ### Testes simulados e validação real
 
-**Testes simulados:** os 12 testes automatizados utilizam `unittest` e `unittest.mock` para verificar a lógica da aplicação e simular respostas e falhas na comunicação com a LLM. Esses testes não realizam chamadas reais ao modelo.
+**Testes simulados:** os testes automatizados utilizam `unittest` e `unittest.mock` para verificar a lógica da aplicação e simular respostas e falhas na comunicação com a LLM. Esses testes não realizam chamadas reais ao modelo.
+
+A função `load_config()` também realiza validações das configurações obrigatórias e dos parâmetros numéricos, identificando valores ausentes, vazios ou fora dos limites permitidos.
 
 **Validação real:** a integração com a LLM institucional foi testada no ambiente Devel, por meio da interface da aplicação. Foi enviado um enunciado acadêmico e recebida uma resposta organizada nas seções previstas pelo projeto.
 
-Também foi realizada uma validação em ambiente virtual limpo, com instalação das dependências, execução dos testes automatizados e inicialização da interface.
+Também foi realizada uma validação em ambiente virtual limpo, com instalação das dependências, execução dos testes automatizados e inicialização da interface. Posteriormente, foram adicionados seis testes específicos para a configuração, totalizando 18 testes automatizados na versão atual.
 
 ## Tratamento de erros e logs
 
@@ -237,7 +254,7 @@ Na configuração utilizada para o serviço institucional, a validação do cert
 - Modularização da comunicação com a LLM.
 - Tratamento de diferentes categorias de erros.
 - Implementação de logs para acompanhamento do processamento.
-- Testes automatizados com simulação de respostas e falhas.
+- Ampliação dos testes automatizados para 18 cenários, incluindo validações específicas das configurações.
 - Documentação das dependências e instruções de execução.
 - Validação da aplicação em ambiente limpo e no ambiente Devel.
 
