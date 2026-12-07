@@ -263,9 +263,11 @@ Na configuração utilizada para o serviço institucional, a validação do cert
 - Documentação das dependências e instruções de execução.
 - Validação da aplicação em ambiente limpo e no ambiente Devel.
 
-## Vídeo de demonstração
+## Demonstração em vídeo
 
-[Assistir à demonstração do projeto no YouTube](INSERIR_LINK_DO_VIDEO)
+A apresentação do projeto, com demonstração do funcionamento da aplicação e explicação dos principais aspectos técnicos, está disponível no YouTube:
+
+[Assistir à demonstração do Organizador de Atividades Acadêmicas](https://youtu.be/srr2VyHsUKo)
 
 ## Finalidade do projeto
 
